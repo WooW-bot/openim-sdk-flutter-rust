@@ -35,8 +35,18 @@ android {
         minSdk = 21
     }
 
+    sourceSets {
+        main {
+            java {
+                exclude '**/listener/**'
+                exclude '**/manager/**'
+                exclude '**/connectivity/**'
+                exclude '**/util/**'
+            }
+        }
+    }
+
     dependencies {
-        implementation 'io.openim:core-sdk:3.8.3-patch15@aar'
         testImplementation("junit:junit:4.13.2")
         testImplementation("org.mockito:mockito-core:5.0.0")
     }

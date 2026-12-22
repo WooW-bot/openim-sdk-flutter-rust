@@ -161,7 +161,7 @@ class GroupManager {
                 'groupID': groupID,
                 'operationID': Utils.checkOperationID(operationID),
               }))
-          .then((value) => value == 'true' ? true : false);
+          .then((value) => value == true || value == 'true');
 
   /// Create a new group
   /// [groupInfo] Group information

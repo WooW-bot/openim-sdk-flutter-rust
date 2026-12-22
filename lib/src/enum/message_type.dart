@@ -170,6 +170,7 @@ class MessageType {
 
   /// Single Chat Has Read Receipt
   static const signalHasReadReceiptNotification = 2150;
+  static const hasReadReceiptNotification = 2200;
 
   /// Group Chat Has Read Receipt
   static const groupHasReadReceiptNotification = 2155;

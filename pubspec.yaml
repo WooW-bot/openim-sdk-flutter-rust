@@ -5,16 +5,22 @@ homepage: https://www.openim.io
 repository: https://github.com/openimsdk/open-im-sdk-flutter
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
+  sdk: ">=3.3.0 <4.0.0"
   flutter: ">=1.20.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  flutter_rust_bridge: 2.13.0
+  freezed_annotation: ^3.1.0
+  openim_ffi:
+    path: ../openim-sdk-rust/example_flutter/rust_builder
   
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  freezed: ^3.2.5
+  build_runner: ^2.15.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

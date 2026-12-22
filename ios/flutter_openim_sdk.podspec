@@ -13,11 +13,10 @@ A new Flutter project.
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Your Company' => 'email@example.com' }
   s.source           = { :path => '.' }
-  s.source_files = 'Classes/**/*'
+  s.source_files = 'Classes/FlutterOpenimSdkPlugin.{h,m}', 'Classes/SwiftFlutterOpenimSdkPlugin.swift'
   s.dependency 'Flutter'
-  s.platform = :ios, '11.0'
+  s.platform = :ios, '15.0'
 
-  s.dependency 'OpenIMSDKCore', '3.8.3-hotfix.15'
   s.static_framework = true
   s.library = 'resolv'
 
