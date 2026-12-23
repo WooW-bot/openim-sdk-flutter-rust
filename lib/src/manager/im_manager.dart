@@ -3,8 +3,8 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_openim_sdk/flutter_openim_sdk.dart';
-import 'package:flutter_openim_sdk/src/logger.dart';
+import 'package:flutter_openim_sdk_rust/flutter_openim_sdk_rust.dart';
+import 'package:flutter_openim_sdk_rust/src/logger.dart';
 
 class IMManager {
   MethodChannel _channel;
@@ -185,7 +185,7 @@ class IMManager {
           dynamic data = call.arguments['data'];
           switch (type) {
             case 'onSyncServerStart':
-              print('dart onSyncServerStart: $data');
+              Logger.print('dart onSyncServerStart: $data');
               conversationManager.listener.syncServerStart(data);
               break;
             case 'onSyncServerProgress':

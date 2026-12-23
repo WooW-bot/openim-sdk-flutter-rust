@@ -1,4 +1,4 @@
-import '../../flutter_openim_sdk.dart';
+import '../../flutter_openim_sdk_rust.dart';
 
 /// OA Notification
 class OANotification {

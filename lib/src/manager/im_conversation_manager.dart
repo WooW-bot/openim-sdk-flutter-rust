@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_openim_sdk/flutter_openim_sdk.dart';
+import 'package:flutter_openim_sdk_rust/flutter_openim_sdk_rust.dart';
 
 class ConversationManager {
   MethodChannel _channel;
@@ -379,7 +379,6 @@ class ConversationManager {
       ),
     )
         .then((value) {
-      print('getInputStates: $value');
       final result = Utils.toListMap(value);
       return List<int>.from(result);
     });

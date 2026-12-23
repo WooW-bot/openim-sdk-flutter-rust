@@ -4,7 +4,7 @@
 
 Flutter SDK for OpenIM backed by [`openim-sdk-rust`](../openim-sdk-rust) (`flutter_rust_bridge`) instead of Go/gomobile.
 
-- Dart package name stays `flutter_openim_sdk` for drop-in compatibility.
+- Dart package name is `flutter_openim_sdk_rust`.
 - Android/iOS plugin files are thin stubs returning `notImplemented()`; all calls route through `RustOpenimChannel` → `openim_ffi`.
 
 ## Quick Start
@@ -12,12 +12,12 @@ Flutter SDK for OpenIM backed by [`openim-sdk-rust`](../openim-sdk-rust) (`flutt
 ```yaml
 # pubspec.yaml (local path)
 dependency_overrides:
-  flutter_openim_sdk:
+  flutter_openim_sdk_rust:
     path: ../openim-sdk-flutter-rust
 ```
 
 ```dart
-import 'package:flutter_openim_sdk/flutter_openim_sdk.dart';
+import 'package:flutter_openim_sdk_rust/flutter_openim_sdk_rust.dart';
 
 await OpenIM.iMManager.initSDK(
   platformID: IMPlatform.ios,

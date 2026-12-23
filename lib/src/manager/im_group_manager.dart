@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_openim_sdk/flutter_openim_sdk.dart';
+import 'package:flutter_openim_sdk_rust/flutter_openim_sdk_rust.dart';
 
 class GroupManager {
   MethodChannel _channel;

@@ -1,6 +1,6 @@
-name: flutter_openim_sdk
+name: flutter_openim_sdk_rust
 description: Flutter SDK for OpenIM backed by openim-sdk-rust (flutter_rust_bridge).
-version: 3.8.3+hotfix.15
+version: 3.8.3+rust.1
 homepage: https://www.openim.io
 repository: https://github.com/WooW-bot/openim-sdk-flutter-rust
 

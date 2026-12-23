@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_openim_sdk/flutter_openim_sdk.dart';
-import 'package:flutter_openim_sdk/src/rust_channel.dart';
+import 'package:flutter_openim_sdk_rust/flutter_openim_sdk_rust.dart';
+import 'package:flutter_openim_sdk_rust/src/rust_channel.dart';
 
 class OpenIM {
-  static const version = '3.8.3+hotfix.14';
+  static const version = '3.8.3+rust.1';
 
   static final MethodChannel _channel = RustOpenimChannel();
 

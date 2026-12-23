@@ -326,7 +326,7 @@ packages:
   openim_ffi:
     dependency: "direct main"
     description:
-      path: "../openim-sdk-rust/example_flutter/rust_builder"
+      path: "../openim-sdk-rust/rust_builder"
       relative: true
     source: path
     version: "0.0.1"

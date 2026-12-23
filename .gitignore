@@ -1,4 +1,9 @@
-#.DS_Store
-#/.packages
-#/.dart_tool
-#/example/ios/Podfile.lock
+.DS_Store
+/.packages
+/.dart_tool/
+/build/
+/.flutter-plugins
+/.flutter-plugins-dependencies
+/example/ios/Podfile.lock
+*.iml
+.idea/
