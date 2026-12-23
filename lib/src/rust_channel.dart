@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' show Int64List;
 import 'package:flutter_openim_sdk/src/enum/conversation_type.dart';
 import 'package:flutter_openim_sdk/src/enum/message_type.dart';
-import 'package:flutter_openim_sdk/src/rust/api.dart' as rust;
+import 'package:flutter_openim_sdk/src/rust/rust_api.dart' as rust;
 import 'package:flutter_openim_sdk/src/rust/frb_generated.dart';
 
 /// Bridges `flutter_openim_sdk`'s [MethodChannel] calls directly to

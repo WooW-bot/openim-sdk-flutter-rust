@@ -7,6 +7,12 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api.dart';
+import 'api/conversation.dart';
+import 'api/friend.dart';
+import 'api/group.dart';
+import 'api/message.dart';
+import 'api/types.dart';
+import 'api/user.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
