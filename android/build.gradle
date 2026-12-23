@@ -35,17 +35,6 @@ android {
         minSdk = 21
     }
 
-    sourceSets {
-        main {
-            java {
-                exclude '**/listener/**'
-                exclude '**/manager/**'
-                exclude '**/connectivity/**'
-                exclude '**/util/**'
-            }
-        }
-    }
-
     dependencies {
         testImplementation("junit:junit:4.13.2")
         testImplementation("org.mockito:mockito-core:5.0.0")

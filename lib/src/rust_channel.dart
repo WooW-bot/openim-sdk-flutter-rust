@@ -832,13 +832,15 @@ class RustOpenimChannel extends MethodChannel {
         return jsonEncode(list.map(_groupMemberToMap).toList()) as T;
 
       case 'getGroupMemberList':
+        final rawCount = (args['count'] as num?)?.toInt() ?? 20;
+        final count = rawCount > 0 ? rawCount : 20;
+        final rawOffset = (args['offset'] as num?)?.toInt() ?? 0;
+        final offset = rawOffset > 0 ? rawOffset : 0;
         final list = await rust.getGroupMemberList(
           groupId: (args['groupID'] ?? '').toString(),
           filter: (args['filter'] as num?)?.toInt() ?? 0,
-          pageNumber: ((args['offset'] as num?)?.toInt() ?? 0) ~/
-                  ((args['count'] as num?)?.toInt() ?? 20) +
-              1,
-          showNumber: (args['count'] as num?)?.toInt() ?? 20,
+          pageNumber: (offset ~/ count) + 1,
+          showNumber: count,
         );
         return jsonEncode(list.map(_groupMemberToMap).toList()) as T;
 
@@ -1496,6 +1498,10 @@ class RustOpenimChannel extends MethodChannel {
         final filter = (args['filter'] is Map)
             ? Map<String, dynamic>.from(args['filter'] as Map)
             : args;
+        final rawPage = (filter['pageIndex'] as num?)?.toInt() ?? 1;
+        final pageIndex = rawPage > 0 ? rawPage : 1;
+        final rawCount = (filter['count'] as num?)?.toInt() ?? 20;
+        final count = rawCount > 0 ? rawCount : 20;
         final list = await rust.searchLocalMessagesAdvanced(
           conversationId: filter['conversationID']?.toString(),
           keywords: _stringList(filter['keywordList']),
@@ -1507,8 +1513,8 @@ class RustOpenimChannel extends MethodChannel {
               : <int>[],
           startTime: (filter['searchTimePosition'] as num?)?.toInt() ?? 0,
           endTime: (filter['searchTimePeriod'] as num?)?.toInt() ?? 0,
-          offset: ((filter['pageIndex'] as num?)?.toInt() ?? 1) - 1,
-          count: (filter['count'] as num?)?.toInt() ?? 20,
+          offset: (pageIndex - 1) * count,
+          count: count,
         );
         await _ensureSenderProfiles(list.map((m) => m.sendId));
         final grouped = <String, List<rust.FfiMessage>>{};
