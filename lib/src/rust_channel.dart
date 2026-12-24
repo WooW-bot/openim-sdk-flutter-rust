@@ -2009,13 +2009,12 @@ class RustOpenimChannel extends MethodChannel {
   static Future<(int, int)> _readImageSize(String path) async {
     if (path.isEmpty) return (200, 200);
     try {
-      final bytes = await File(path).readAsBytes();
-      final codec = await ui.instantiateImageCodec(bytes);
-      final frame = await codec.getNextFrame();
-      final w = frame.image.width;
-      final h = frame.image.height;
-      frame.image.dispose();
-      codec.dispose();
+      final buffer = await ui.ImmutableBuffer.fromFilePath(path);
+      final descriptor = await ui.ImageDescriptor.encoded(buffer);
+      final w = descriptor.width;
+      final h = descriptor.height;
+      descriptor.dispose();
+      buffer.dispose();
       if (w > 0 && h > 0) return (w, h);
     } catch (_) {}
     return (200, 200);
