@@ -49,10 +49,13 @@ class RustOpenimChannel extends MethodChannel {
   }
 
   Future<void> _ensureFrbInit() async {
-    if (!_frbInitialized) {
+    if (_frbInitialized) return;
+    try {
       await RustLib.init();
-      _frbInitialized = true;
+    } on StateError catch (e) {
+      if (!e.message.contains('twice')) rethrow;
     }
+    _frbInitialized = true;
   }
 
   Future<void> _emitConversationChanged(
@@ -135,6 +138,21 @@ class RustOpenimChannel extends MethodChannel {
         },
         newMessage: (msg) async {
           if (msg.contentType == MessageType.typing) {
+            var isTyping = false;
+            try {
+              final decoded = jsonDecode(msg.content);
+              if (decoded is Map) {
+                isTyping = decoded['msgTips'] == 'typing';
+              }
+            } catch (_) {}
+            h(MethodCall('conversationListener', {
+              'type': 'onConversationUserInputStatusChanged',
+              'data': jsonEncode({
+                'userID': msg.sendId,
+                'conversationID': msg.conversationId,
+                'platformIDs': isTyping ? const [1] : const <int>[],
+              }),
+            }));
             h(MethodCall('advancedMsgListener', {
               'type': 'onRecvOnlineOnlyMessage',
               'data': {'message': jsonEncode(_msgToMap(msg))},
@@ -661,7 +679,7 @@ class RustOpenimChannel extends MethodChannel {
                 ? ConversationType.superGroup
                 : ConversationType.single);
         var updated = false;
-        if (req.containsKey('isPinned')) {
+        if (req['isPinned'] != null) {
           await rust.setConversationPinned(
             conversationId: cid,
             conversationType: convType,
@@ -669,7 +687,7 @@ class RustOpenimChannel extends MethodChannel {
           );
           updated = true;
         }
-        if (req.containsKey('recvMsgOpt')) {
+        if (req['recvMsgOpt'] != null) {
           await rust.setConversationRecvMsgOpt(
             conversationId: cid,
             conversationType: convType,
@@ -677,7 +695,7 @@ class RustOpenimChannel extends MethodChannel {
           );
           updated = true;
         }
-        if (req.containsKey('isPrivateChat') || req.containsKey('burnDuration')) {
+        if (req['isPrivateChat'] != null || req['burnDuration'] != null) {
           await rust.setConversationPrivateChat(
             conversationId: cid,
             conversationType: convType,
@@ -686,7 +704,7 @@ class RustOpenimChannel extends MethodChannel {
           );
           updated = true;
         }
-        if (req.containsKey('groupAtType')) {
+        if (req['groupAtType'] != null) {
           await rust.resetConversationGroupAtType(conversationId: cid);
           updated = true;
         }
@@ -795,7 +813,7 @@ class RustOpenimChannel extends MethodChannel {
             );
           }
         }
-        if (req.containsKey('isPinned')) {
+        if (req['isPinned'] != null) {
           await rust.setFriendsPin(
             friendUserIds: ids,
             isPinned: req['isPinned'] == true,
