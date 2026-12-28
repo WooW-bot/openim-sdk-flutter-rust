@@ -12,6 +12,9 @@ import 'types.dart';
 Future<String> sendText({required String recvId, required String text}) =>
     RustLib.instance.api.crateApiMessageSendText(recvId: recvId, text: text);
 
+Future<BigInt> syncMessages() =>
+    RustLib.instance.api.crateApiMessageSyncMessages();
+
 Future<List<FfiMessage>> syncAndList(
         {required String conversationId, required PlatformInt64 limit}) =>
     RustLib.instance.api.crateApiMessageSyncAndList(

@@ -441,7 +441,10 @@ class IMManager {
       // 1: logout 2: logging  3: logged
       status = await getLoginStatus();
     }
-    if (status != LoginStatus.logging && status != LoginStatus.logged) {
+    final alreadySameUser =
+        (status == LoginStatus.logging || status == LoginStatus.logged) &&
+            this.userID == userID;
+    if (!alreadySameUser) {
       await _channel.invokeMethod(
         'login',
         _buildParam({
@@ -478,6 +481,28 @@ class IMManager {
     this.token = null;
     return value;
   }
+
+  /// Notify server/SDK whether the app is in background.
+  Future<void> setAppBackgroundStatus({
+    required bool isBackground,
+    String? operationID,
+  }) =>
+      _channel.invokeMethod(
+        'setAppBackgroundStatus',
+        _buildParam({
+          'isBackground': isBackground,
+          'operationID': Utils.checkOperationID(operationID),
+        }),
+      );
+
+  /// Notify SDK that network/foreground state changed to trigger reconnect.
+  Future<void> networkStatusChanged({String? operationID}) =>
+      _channel.invokeMethod(
+        'networkStatusChanged',
+        _buildParam({
+          'operationID': Utils.checkOperationID(operationID),
+        }),
+      );
 
   /// Get login status
   /// 1: logout 2: logging  3: logged

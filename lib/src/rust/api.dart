@@ -7,7 +7,7 @@ import 'api/types.dart';
 import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `get_db`, `get_http_and_user`, `infer_mime`, `read_image_dimensions`, `state`, `upload_local_file`
+// These functions are ignored because they are not marked as `pub`: `get_client`, `get_db`, `get_http_and_user`, `infer_mime`, `read_image_dimensions`, `state`, `upload_local_file`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `SdkState`
 
 /// 1. 生产环境登录（使用业务服务端下发的 token 直接建连）

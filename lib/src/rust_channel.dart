@@ -33,14 +33,18 @@ class RustOpenimChannel extends MethodChannel {
         .toList();
     if (missing.isEmpty) return;
     try {
-      final users = await rust.getUsersInfo(userIds: missing);
+      final users = await rust
+          .getUsersInfo(userIds: missing)
+          .timeout(const Duration(seconds: 2));
       for (final u in users) {
         _userProfileCache[u.userId] = (
           nickname: u.nickname,
           faceUrl: u.faceUrl,
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[RustChannel] _ensureSenderProfiles failed: $e');
+    }
   }
 
   @override
@@ -114,14 +118,33 @@ class RustOpenimChannel extends MethodChannel {
     await _emitConversationChanged(h, conversationId);
   }
 
+  bool _hasConnectedOnce = false;
+
   void _startEventListener() {
     _eventSub?.cancel();
+    _hasConnectedOnce = false;
     _eventSub = rust.listenEvents().listen((event) {
       final h = _handler;
       if (h == null) return;
       event.when(
         connected: () {
           h(const MethodCall('connectListener', {'type': 'onConnectSuccess'}));
+          if (_hasConnectedOnce) {
+            unawaited(() async {
+              try {
+                await rust.syncMessages();
+              } catch (e) {
+                debugPrint('[RustChannel] reconnect syncMessages failed: $e');
+              }
+              try {
+                await rust.syncConversations();
+              } catch (e) {
+                debugPrint('[RustChannel] reconnect syncConversations failed: $e');
+              }
+            }());
+          } else {
+            _hasConnectedOnce = true;
+          }
         },
         disconnected: (reason) {
           h(MethodCall('connectListener', {
@@ -329,6 +352,10 @@ class RustOpenimChannel extends MethodChannel {
           }));
         },
       );
+    }, onError: (Object e, StackTrace st) {
+      debugPrint('[RustChannel] listenEvents error: $e\n$st');
+    }, onDone: () {
+      debugPrint('[RustChannel] listenEvents stream closed');
     });
   }
 
@@ -457,6 +484,16 @@ class RustOpenimChannel extends MethodChannel {
         _currentUserId = '';
         _userProfileCache.clear();
         await rust.logout();
+        return null;
+
+      case 'setAppBackgroundStatus':
+        await rust.setAppBackgroundStatus(
+          isBackground: args['isBackground'] == true,
+        );
+        return null;
+
+      case 'networkStatusChanged':
+        await rust.networkStatusChanged();
         return null;
 
       case 'getLoginStatus':
