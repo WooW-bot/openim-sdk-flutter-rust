@@ -746,11 +746,23 @@ class RustOpenimChannel extends MethodChannel {
           updated = true;
         }
         if (req['isPrivateChat'] != null || req['burnDuration'] != null) {
+          var nextPrivate = req['isPrivateChat'] as bool?;
+          var nextBurn = (req['burnDuration'] as num?)?.toInt();
+          if (nextPrivate == null || nextBurn == null) {
+            final existing = await rust.getMultipleConversation(
+              conversationIds: [cid],
+            );
+            final current = existing.isNotEmpty ? existing.first : null;
+            nextPrivate ??= current?.isPrivateChat ?? false;
+            nextBurn ??= (current != null && current.burnDuration > 0)
+                ? current.burnDuration
+                : 30;
+          }
           await rust.setConversationPrivateChat(
             conversationId: cid,
             conversationType: convType,
-            isPrivate: req['isPrivateChat'] == true,
-            burnDuration: (req['burnDuration'] as num?)?.toInt() ?? 30,
+            isPrivate: nextPrivate,
+            burnDuration: nextBurn,
           );
           updated = true;
         }
@@ -1634,11 +1646,24 @@ class RustOpenimChannel extends MethodChannel {
         }) as T;
 
       case 'setMessageLocalEx':
-        await rust.setMessageLocalEx(
-          conversationId: (args['conversationID'] ?? '').toString(),
-          seq: (args['seq'] as num?)?.toInt() ?? 0,
-          localEx: (args['localEx'] ?? '').toString(),
+        final exCid = (args['conversationID'] ?? '').toString();
+        final exClientId = (args['clientMsgID'] ?? '').toString();
+        final exSeq = await _resolveSeq(
+          exCid,
+          exClientId,
+          (args['seq'] as num?)?.toInt() ?? 0,
         );
+        if (exSeq != 0) {
+          await rust.setMessageLocalEx(
+            conversationId: exCid,
+            seq: exSeq,
+            localEx: (args['localEx'] ?? '').toString(),
+          );
+        } else {
+          debugPrint(
+            '[RustChannel] setMessageLocalEx skipped: seq not found cid=$exCid clientMsgID=$exClientId',
+          );
+        }
         return null;
 
       default:
@@ -1799,6 +1824,7 @@ class RustOpenimChannel extends MethodChannel {
       'createTime': m.sendTime,
       'status': m.status,
       'isRead': isRead,
+      if (m.localEx.isNotEmpty) 'localEx': m.localEx,
       'isReact': false,
       'isExternalExtensions': false,
       'localEx': m.localEx,
