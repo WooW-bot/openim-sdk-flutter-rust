@@ -110,6 +110,19 @@ class RustOpenimChannel extends MethodChannel {
     return found.isNotEmpty ? found.first.seq : 0;
   }
 
+  static String _resolveConversationIdFromMsg(Map<String, dynamic> msg) {
+    final convId = (msg['conversationID'] ?? '').toString();
+    if (convId.isNotEmpty) return convId;
+    final gid = (msg['groupID'] ?? '').toString();
+    if (gid.isNotEmpty) return 'sg_$gid';
+    final s = (msg['sendID'] ?? '').toString();
+    final r = (msg['recvID'] ?? '').toString();
+    if (s.isNotEmpty && r.isNotEmpty) {
+      return s.compareTo(r) <= 0 ? 'si_${s}_$r' : 'si_${r}_$s';
+    }
+    return '';
+  }
+
   Future<void> _emitConversationChangedIfReady(String conversationId) async {
     final h = _handler;
     if (h == null || conversationId.isEmpty || conversationId.startsWith('n_')) {
@@ -1216,19 +1229,7 @@ class RustOpenimChannel extends MethodChannel {
         final quoted = (args['quoteMessage'] is Map)
             ? Map<String, dynamic>.from(args['quoteMessage'] as Map)
             : <String, dynamic>{};
-        var convId = (quoted['conversationID'] ?? '').toString();
-        if (convId.isEmpty) {
-          final gid = (quoted['groupID'] ?? '').toString();
-          if (gid.isNotEmpty) {
-            convId = 'sg_$gid';
-          } else {
-            final s = (quoted['sendID'] ?? '').toString();
-            final r = (quoted['recvID'] ?? '').toString();
-            if (s.isNotEmpty && r.isNotEmpty) {
-              convId = s.compareTo(r) <= 0 ? 'si_${s}_$r' : 'si_${r}_$s';
-            }
-          }
-        }
+        final convId = _resolveConversationIdFromMsg(quoted);
         final quotedSeq = await _resolveSeq(
           convId,
           (quoted['clientMsgID'] ?? '').toString(),
@@ -1245,9 +1246,15 @@ class RustOpenimChannel extends MethodChannel {
         final msg = (args['message'] is Map)
             ? Map<String, dynamic>.from(args['message'] as Map)
             : <String, dynamic>{};
+        final convId = _resolveConversationIdFromMsg(msg);
+        final msgSeq = await _resolveSeq(
+          convId,
+          (msg['clientMsgID'] ?? '').toString(),
+          (msg['seq'] as num?)?.toInt() ?? 0,
+        );
         final draft = await rust.createForwardMessage(
-          conversationId: (msg['conversationID'] ?? '').toString(),
-          seq: (msg['seq'] as num?)?.toInt() ?? 0,
+          conversationId: convId,
+          seq: msgSeq,
         );
         return jsonEncode(_draftToMap(draft)) as T;
 
@@ -1446,17 +1453,22 @@ class RustOpenimChannel extends MethodChannel {
       case 'deleteMessageFromLocalStorage':
       case 'deleteMessageFromLocalAndSvr':
         final delCid = (args['conversationID'] ?? '').toString();
+        final delClientMsgId = (args['clientMsgID'] ?? '').toString();
         final delSeq = await _resolveSeq(
           delCid,
-          (args['clientMsgID'] ?? '').toString(),
+          delClientMsgId,
           (args['seq'] as num?)?.toInt() ?? 0,
         );
-        if (delSeq > 0) {
+        if (delSeq != 0) {
           await rust.deleteMessage(
             conversationId: delCid,
             seq: delSeq,
           );
           await _emitConversationChangedIfReady(delCid);
+        } else {
+          debugPrint(
+            '[RustChannel] deleteMessage skipped: seq not found cid=$delCid clientMsgID=$delClientMsgId',
+          );
         }
         return null;
 
