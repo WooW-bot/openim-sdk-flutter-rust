@@ -83,3 +83,7 @@ Future<String> uploadFileWithProgress(
         required String clientMsgId}) =>
     RustLib.instance.api.crateApiUploadFileWithProgress(
         filePath: filePath, fileName: fileName, clientMsgId: clientMsgId);
+
+/// 主动取消正在进行的分片上传（传入对应的 `client_msg_id`）
+Future<bool> cancelUpload({required String cancelId}) =>
+    RustLib.instance.api.crateApiCancelUpload(cancelId: cancelId);

@@ -161,6 +161,12 @@ Future<void> deleteMessage(
     RustLib.instance.api
         .crateApiMessageDeleteMessage(conversationId: conversationId, seq: seq);
 
+/// 22b. 按 client_msg_id 删除本地指定消息（用于 seq == 0 的纯本地/发送失败消息）
+Future<void> deleteMessageByClientMsgId(
+        {required String conversationId, required String clientMsgId}) =>
+    RustLib.instance.api.crateApiMessageDeleteMessageByClientMsgId(
+        conversationId: conversationId, clientMsgId: clientMsgId);
+
 /// 23. 清空会话消息（同时清空服务端与本地）
 Future<void> clearConversationMessages({required String conversationId}) =>
     RustLib.instance.api.crateApiMessageClearConversationMessages(

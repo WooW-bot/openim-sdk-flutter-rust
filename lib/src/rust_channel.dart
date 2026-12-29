@@ -1565,9 +1565,15 @@ class RustOpenimChannel extends MethodChannel {
             seq: delSeq,
           );
           await _emitConversationChangedIfReady(delCid);
+        } else if (delClientMsgId.isNotEmpty) {
+          await rust.deleteMessageByClientMsgId(
+            conversationId: delCid,
+            clientMsgId: delClientMsgId,
+          );
+          await _emitConversationChangedIfReady(delCid);
         } else {
           debugPrint(
-            '[RustChannel] deleteMessage skipped: seq not found cid=$delCid clientMsgID=$delClientMsgId',
+            '[RustChannel] deleteMessage skipped: seq and clientMsgID empty cid=$delCid',
           );
         }
         return null;
