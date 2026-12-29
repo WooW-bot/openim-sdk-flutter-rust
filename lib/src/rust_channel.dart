@@ -1556,9 +1556,9 @@ class RustOpenimChannel extends MethodChannel {
 
       case 'deleteAllMsgFromLocal':
       case 'deleteAllMsgFromLocalAndSvr':
-        await rust.clearConversationMessages(
-          conversationId: (args['conversationID'] ?? '').toString(),
-        );
+        final clearCid = (args['conversationID'] ?? '').toString();
+        await rust.clearConversationMessages(conversationId: clearCid);
+        await _emitConversationChangedIfReady(clearCid);
         return null;
 
       case 'revokeMessage':
