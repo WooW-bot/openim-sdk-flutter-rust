@@ -1812,6 +1812,19 @@ class RustOpenimChannel extends MethodChannel {
         content = jsonEncode(m['fileElem']);
       }
     }
+    final exRaw = (m['ex'] ?? '').toString();
+    if (exRaw.isNotEmpty && content.isNotEmpty) {
+      try {
+        final exDecoded = jsonDecode(exRaw);
+        final contentDecoded = jsonDecode(content);
+        if (exDecoded is Map &&
+            exDecoded['forwardFrom'] != null &&
+            contentDecoded is Map) {
+          contentDecoded['forwardFrom'] = exDecoded['forwardFrom'];
+          content = jsonEncode(contentDecoded);
+        }
+      } catch (_) {}
+    }
     return rust.FfiDraftMessage(
       clientMsgId: (m['clientMsgID'] ?? '').toString(),
       contentType: ct,
@@ -1919,6 +1932,8 @@ class RustOpenimChannel extends MethodChannel {
       'status': m.status,
       'isRead': isRead,
       if (m.localEx.isNotEmpty) 'localEx': m.localEx,
+      if (decoded != null && decoded['forwardFrom'] != null)
+        'ex': jsonEncode({'forwardFrom': decoded['forwardFrom']}),
       'isReact': false,
       'isExternalExtensions': false,
       'localEx': m.localEx,
