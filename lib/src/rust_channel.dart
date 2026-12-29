@@ -279,6 +279,18 @@ class RustOpenimChannel extends MethodChannel {
           }));
         },
         notification: (contentType, detail) async {
+          if (contentType == MessageType.conversationChangeNotification) {
+            try {
+              final map = jsonDecode(detail);
+              if (map is Map) {
+                final cid = (map['conversationID'] ?? '').toString();
+                if (cid.isNotEmpty && !cid.startsWith('n_')) {
+                  await _emitConversationChanged(h, cid);
+                  return;
+                }
+              }
+            } catch (_) {}
+          }
           if (contentType == MessageType.hasReadReceiptNotification ||
               contentType == MessageType.signalHasReadReceiptNotification) {
             try {
