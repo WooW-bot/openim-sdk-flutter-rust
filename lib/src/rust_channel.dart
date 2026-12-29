@@ -1368,16 +1368,23 @@ class RustOpenimChannel extends MethodChannel {
         // Upload local media via uploadFile and send through rust.sendMessage
         // so the original draft clientMsgID is preserved end-to-end.
         // Skip re-upload when a remote URL is already present (e.g. forwarded
-        // messages that still carry the original sender's local path).
+        // messages) and clear stale local paths so they are not leaked.
         if (ct == MessageType.picture && msg['pictureElem'] is Map) {
           final elem = Map<String, dynamic>.from(msg['pictureElem'] as Map);
           final src = Map<String, dynamic>.from(
               (elem['sourcePicture'] as Map?) ?? const {});
+          final big = Map<String, dynamic>.from(
+              (elem['bigPicture'] as Map?) ?? const {});
           final snap = Map<String, dynamic>.from(
               (elem['snapshotPicture'] as Map?) ?? const {});
-          final existingUrl = (src['url'] ?? snap['url'] ?? '').toString().trim();
+          final existingUrl = [src['url'], big['url'], snap['url']]
+              .map((v) => (v ?? '').toString().trim())
+              .firstWhere((v) => v.isNotEmpty, orElse: () => '');
           final p = (elem['sourcePath'] ?? '').toString();
-          if (existingUrl.isEmpty && p.isNotEmpty) {
+          if (existingUrl.isNotEmpty) {
+            elem['sourcePath'] = '';
+            msg['pictureElem'] = elem;
+          } else if (p.isNotEmpty) {
             final url = sendClientMsgId.isNotEmpty
                 ? await rust.uploadFileWithProgress(
                     filePath: p,
@@ -1405,7 +1412,10 @@ class RustOpenimChannel extends MethodChannel {
           final elem = Map<String, dynamic>.from(msg['soundElem'] as Map);
           final existingUrl = (elem['sourceUrl'] ?? '').toString().trim();
           final p = (elem['soundPath'] ?? '').toString();
-          if (existingUrl.isEmpty && p.isNotEmpty) {
+          if (existingUrl.isNotEmpty) {
+            elem['soundPath'] = '';
+            msg['soundElem'] = elem;
+          } else if (p.isNotEmpty) {
             final url = sendClientMsgId.isNotEmpty
                 ? await rust.uploadFileWithProgress(
                     filePath: p,
@@ -1422,7 +1432,13 @@ class RustOpenimChannel extends MethodChannel {
           final existingVideoUrl = (elem['videoUrl'] ?? '').toString().trim();
           final existingSnapUrl = (elem['snapshotUrl'] ?? '').toString().trim();
           final p = (elem['videoPath'] ?? '').toString();
-          if (existingVideoUrl.isEmpty && p.isNotEmpty) {
+          if (existingVideoUrl.isNotEmpty) {
+            elem['videoPath'] = '';
+            if (existingSnapUrl.isNotEmpty) {
+              elem['snapshotPath'] = '';
+            }
+            msg['videoElem'] = elem;
+          } else if (p.isNotEmpty) {
             final videoUrl = sendClientMsgId.isNotEmpty
                 ? await rust.uploadFileWithProgress(
                     filePath: p,
@@ -1445,7 +1461,10 @@ class RustOpenimChannel extends MethodChannel {
           final elem = Map<String, dynamic>.from(msg['fileElem'] as Map);
           final existingUrl = (elem['sourceUrl'] ?? '').toString().trim();
           final p = (elem['filePath'] ?? '').toString();
-          if (existingUrl.isEmpty && p.isNotEmpty) {
+          if (existingUrl.isNotEmpty) {
+            elem['filePath'] = '';
+            msg['fileElem'] = elem;
+          } else if (p.isNotEmpty) {
             final name = (elem['fileName'] ?? '').toString();
             final url = sendClientMsgId.isNotEmpty
                 ? await rust.uploadFileWithProgress(
