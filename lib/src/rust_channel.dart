@@ -292,6 +292,24 @@ class RustOpenimChannel extends MethodChannel {
                         .where((s) => s.isNotEmpty)
                         .toList()
                     : <String>[];
+                final hasReadSeq = (map['hasReadSeq'] as num?)?.toInt() ?? 0;
+                if (msgIds.isEmpty &&
+                    userId.isNotEmpty &&
+                    cid.startsWith('si_') &&
+                    hasReadSeq > 0) {
+                  try {
+                    final res = await rust.getAdvancedHistoryMessageList(
+                      conversationId: cid,
+                      startSeq: hasReadSeq + 1,
+                      count: 50,
+                    );
+                    for (final m in res.messageList) {
+                      if (m.seq <= hasReadSeq && m.clientMsgId.isNotEmpty) {
+                        msgIds.add(m.clientMsgId);
+                      }
+                    }
+                  } catch (_) {}
+                }
                 if (userId.isNotEmpty && msgIds.isNotEmpty) {
                   h(MethodCall('advancedMsgListener', {
                     'type': 'onRecvC2CReadReceipt',
