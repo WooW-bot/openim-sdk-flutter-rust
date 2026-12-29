@@ -352,6 +352,15 @@ class RustOpenimChannel extends MethodChannel {
             }),
           }));
         },
+        uploadProgress: (clientMsgId, progress) {
+          h(MethodCall('msgSendProgressListener', {
+            'type': 'onProgress',
+            'data': {
+              'clientMsgID': clientMsgId,
+              'progress': progress,
+            },
+          }));
+        },
         streamMsg: (conversationId, clientMsgId, startIndex, packets, end) {
           h(MethodCall('advancedMsgListener', {
             'type': 'onRecvMessageExtensionsChanged',
@@ -1344,6 +1353,17 @@ class RustOpenimChannel extends MethodChannel {
         final recvId = (args['userID'] ?? '').toString();
         final groupId = (args['groupID'] ?? '').toString();
         final ct = (msg['contentType'] as num?)?.toInt() ?? MessageType.text;
+        final sendClientMsgId = (msg['clientMsgID'] ?? '').toString();
+        void emitSendProgress(int progress) {
+          if (sendClientMsgId.isEmpty) return;
+          _handler?.call(MethodCall('msgSendProgressListener', {
+            'type': 'onProgress',
+            'data': {
+              'clientMsgID': sendClientMsgId,
+              'progress': progress,
+            },
+          }));
+        }
 
         // Upload local media via uploadFile and send through rust.sendMessage
         // so the original draft clientMsgID is preserved end-to-end.
@@ -1351,7 +1371,12 @@ class RustOpenimChannel extends MethodChannel {
           final elem = Map<String, dynamic>.from(msg['pictureElem'] as Map);
           final p = (elem['sourcePath'] ?? '').toString();
           if (p.isNotEmpty) {
-            final url = await rust.uploadFile(filePath: p);
+            final url = sendClientMsgId.isNotEmpty
+                ? await rust.uploadFileWithProgress(
+                    filePath: p,
+                    clientMsgId: sendClientMsgId,
+                  )
+                : await rust.uploadFile(filePath: p);
             final size = await File(p).length();
             final src = Map<String, dynamic>.from(
                 (elem['sourcePicture'] as Map?) ?? const {});
@@ -1375,7 +1400,12 @@ class RustOpenimChannel extends MethodChannel {
           final elem = Map<String, dynamic>.from(msg['soundElem'] as Map);
           final p = (elem['soundPath'] ?? '').toString();
           if (p.isNotEmpty) {
-            final url = await rust.uploadFile(filePath: p);
+            final url = sendClientMsgId.isNotEmpty
+                ? await rust.uploadFileWithProgress(
+                    filePath: p,
+                    clientMsgId: sendClientMsgId,
+                  )
+                : await rust.uploadFile(filePath: p);
             final size = await File(p).length();
             elem['sourceUrl'] = url;
             elem['dataSize'] = size;
@@ -1385,7 +1415,12 @@ class RustOpenimChannel extends MethodChannel {
           final elem = Map<String, dynamic>.from(msg['videoElem'] as Map);
           final p = (elem['videoPath'] ?? '').toString();
           if (p.isNotEmpty) {
-            final videoUrl = await rust.uploadFile(filePath: p);
+            final videoUrl = sendClientMsgId.isNotEmpty
+                ? await rust.uploadFileWithProgress(
+                    filePath: p,
+                    clientMsgId: sendClientMsgId,
+                  )
+                : await rust.uploadFile(filePath: p);
             final size = await File(p).length();
             final snap = (elem['snapshotPath'] ?? '').toString();
             if (snap.isNotEmpty) {
@@ -1403,10 +1438,16 @@ class RustOpenimChannel extends MethodChannel {
           final p = (elem['filePath'] ?? '').toString();
           if (p.isNotEmpty) {
             final name = (elem['fileName'] ?? '').toString();
-            final url = await rust.uploadFile(
-              filePath: p,
-              fileName: name.isEmpty ? null : name,
-            );
+            final url = sendClientMsgId.isNotEmpty
+                ? await rust.uploadFileWithProgress(
+                    filePath: p,
+                    fileName: name.isEmpty ? null : name,
+                    clientMsgId: sendClientMsgId,
+                  )
+                : await rust.uploadFile(
+                    filePath: p,
+                    fileName: name.isEmpty ? null : name,
+                  );
             final size = await File(p).length();
             elem['sourceUrl'] = url;
             elem['fileSize'] = size;
@@ -1434,6 +1475,7 @@ class RustOpenimChannel extends MethodChannel {
                 ),
           isOnlineOnly: isOnlineOnly,
         );
+        emitSendProgress(100);
         if (!isOnlineOnly) {
           await _emitConversationChangedIfReady(sent.conversationId);
         }

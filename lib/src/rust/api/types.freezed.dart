@@ -61,6 +61,7 @@ extension FfiEventPatterns on FfiEvent {
     TResult Function(FfiEvent_Notification value)? notification,
     TResult Function(FfiEvent_UserOnlineStatusChanged value)?
         userOnlineStatusChanged,
+    TResult Function(FfiEvent_UploadProgress value)? uploadProgress,
     TResult Function(FfiEvent_StreamMsg value)? streamMsg,
     required TResult orElse(),
   }) {
@@ -87,6 +88,8 @@ extension FfiEventPatterns on FfiEvent {
       case FfiEvent_UserOnlineStatusChanged()
           when userOnlineStatusChanged != null:
         return userOnlineStatusChanged(_that);
+      case FfiEvent_UploadProgress() when uploadProgress != null:
+        return uploadProgress(_that);
       case FfiEvent_StreamMsg() when streamMsg != null:
         return streamMsg(_that);
       case _:
@@ -120,6 +123,7 @@ extension FfiEventPatterns on FfiEvent {
     required TResult Function(FfiEvent_Notification value) notification,
     required TResult Function(FfiEvent_UserOnlineStatusChanged value)
         userOnlineStatusChanged,
+    required TResult Function(FfiEvent_UploadProgress value) uploadProgress,
     required TResult Function(FfiEvent_StreamMsg value) streamMsg,
   }) {
     final _that = this;
@@ -144,6 +148,8 @@ extension FfiEventPatterns on FfiEvent {
         return notification(_that);
       case FfiEvent_UserOnlineStatusChanged():
         return userOnlineStatusChanged(_that);
+      case FfiEvent_UploadProgress():
+        return uploadProgress(_that);
       case FfiEvent_StreamMsg():
         return streamMsg(_that);
     }
@@ -174,6 +180,7 @@ extension FfiEventPatterns on FfiEvent {
     TResult? Function(FfiEvent_Notification value)? notification,
     TResult? Function(FfiEvent_UserOnlineStatusChanged value)?
         userOnlineStatusChanged,
+    TResult? Function(FfiEvent_UploadProgress value)? uploadProgress,
     TResult? Function(FfiEvent_StreamMsg value)? streamMsg,
   }) {
     final _that = this;
@@ -199,6 +206,8 @@ extension FfiEventPatterns on FfiEvent {
       case FfiEvent_UserOnlineStatusChanged()
           when userOnlineStatusChanged != null:
         return userOnlineStatusChanged(_that);
+      case FfiEvent_UploadProgress() when uploadProgress != null:
+        return uploadProgress(_that);
       case FfiEvent_StreamMsg() when streamMsg != null:
         return streamMsg(_that);
       case _:
@@ -231,6 +240,7 @@ extension FfiEventPatterns on FfiEvent {
     TResult Function(int contentType, String detail)? notification,
     TResult Function(String userId, Int32List platformIds)?
         userOnlineStatusChanged,
+    TResult Function(String clientMsgId, int progress)? uploadProgress,
     TResult Function(String conversationId, String clientMsgId,
             PlatformInt64 startIndex, List<String> packets, bool end)?
         streamMsg,
@@ -259,6 +269,8 @@ extension FfiEventPatterns on FfiEvent {
       case FfiEvent_UserOnlineStatusChanged()
           when userOnlineStatusChanged != null:
         return userOnlineStatusChanged(_that.userId, _that.platformIds);
+      case FfiEvent_UploadProgress() when uploadProgress != null:
+        return uploadProgress(_that.clientMsgId, _that.progress);
       case FfiEvent_StreamMsg() when streamMsg != null:
         return streamMsg(_that.conversationId, _that.clientMsgId,
             _that.startIndex, _that.packets, _that.end);
@@ -294,6 +306,7 @@ extension FfiEventPatterns on FfiEvent {
     required TResult Function(int contentType, String detail) notification,
     required TResult Function(String userId, Int32List platformIds)
         userOnlineStatusChanged,
+    required TResult Function(String clientMsgId, int progress) uploadProgress,
     required TResult Function(String conversationId, String clientMsgId,
             PlatformInt64 startIndex, List<String> packets, bool end)
         streamMsg,
@@ -320,6 +333,8 @@ extension FfiEventPatterns on FfiEvent {
         return notification(_that.contentType, _that.detail);
       case FfiEvent_UserOnlineStatusChanged():
         return userOnlineStatusChanged(_that.userId, _that.platformIds);
+      case FfiEvent_UploadProgress():
+        return uploadProgress(_that.clientMsgId, _that.progress);
       case FfiEvent_StreamMsg():
         return streamMsg(_that.conversationId, _that.clientMsgId,
             _that.startIndex, _that.packets, _that.end);
@@ -351,6 +366,7 @@ extension FfiEventPatterns on FfiEvent {
     TResult? Function(int contentType, String detail)? notification,
     TResult? Function(String userId, Int32List platformIds)?
         userOnlineStatusChanged,
+    TResult? Function(String clientMsgId, int progress)? uploadProgress,
     TResult? Function(String conversationId, String clientMsgId,
             PlatformInt64 startIndex, List<String> packets, bool end)?
         streamMsg,
@@ -378,6 +394,8 @@ extension FfiEventPatterns on FfiEvent {
       case FfiEvent_UserOnlineStatusChanged()
           when userOnlineStatusChanged != null:
         return userOnlineStatusChanged(_that.userId, _that.platformIds);
+      case FfiEvent_UploadProgress() when uploadProgress != null:
+        return uploadProgress(_that.clientMsgId, _that.progress);
       case FfiEvent_StreamMsg() when streamMsg != null:
         return streamMsg(_that.conversationId, _that.clientMsgId,
             _that.startIndex, _that.packets, _that.end);
@@ -946,6 +964,82 @@ class _$FfiEvent_UserOnlineStatusChangedCopyWithImpl<$Res>
           ? _self.platformIds
           : platformIds // ignore: cast_nullable_to_non_nullable
               as Int32List,
+    ));
+  }
+}
+
+/// @nodoc
+
+class FfiEvent_UploadProgress extends FfiEvent {
+  const FfiEvent_UploadProgress(
+      {required this.clientMsgId, required this.progress})
+      : super._();
+
+  final String clientMsgId;
+  final int progress;
+
+  /// Create a copy of FfiEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $FfiEvent_UploadProgressCopyWith<FfiEvent_UploadProgress> get copyWith =>
+      _$FfiEvent_UploadProgressCopyWithImpl<FfiEvent_UploadProgress>(
+          this, _$identity);
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is FfiEvent_UploadProgress &&
+            (identical(other.clientMsgId, clientMsgId) ||
+                other.clientMsgId == clientMsgId) &&
+            (identical(other.progress, progress) ||
+                other.progress == progress));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, clientMsgId, progress);
+
+  @override
+  String toString() {
+    return 'FfiEvent.uploadProgress(clientMsgId: $clientMsgId, progress: $progress)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $FfiEvent_UploadProgressCopyWith<$Res>
+    implements $FfiEventCopyWith<$Res> {
+  factory $FfiEvent_UploadProgressCopyWith(FfiEvent_UploadProgress value,
+          $Res Function(FfiEvent_UploadProgress) _then) =
+      _$FfiEvent_UploadProgressCopyWithImpl;
+  @useResult
+  $Res call({String clientMsgId, int progress});
+}
+
+/// @nodoc
+class _$FfiEvent_UploadProgressCopyWithImpl<$Res>
+    implements $FfiEvent_UploadProgressCopyWith<$Res> {
+  _$FfiEvent_UploadProgressCopyWithImpl(this._self, this._then);
+
+  final FfiEvent_UploadProgress _self;
+  final $Res Function(FfiEvent_UploadProgress) _then;
+
+  /// Create a copy of FfiEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? clientMsgId = null,
+    Object? progress = null,
+  }) {
+    return _then(FfiEvent_UploadProgress(
+      clientMsgId: null == clientMsgId
+          ? _self.clientMsgId
+          : clientMsgId // ignore: cast_nullable_to_non_nullable
+              as String,
+      progress: null == progress
+          ? _self.progress
+          : progress // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }

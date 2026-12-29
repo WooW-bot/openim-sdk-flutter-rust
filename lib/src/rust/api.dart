@@ -75,3 +75,11 @@ Future<void> updateFcmToken(
 Future<String> uploadFile({required String filePath, String? fileName}) =>
     RustLib.instance.api
         .crateApiUploadFile(filePath: filePath, fileName: fileName);
+
+/// 上传文件/图片并通过事件流上报真实字节级进度（节流至变化 >= 1%）
+Future<String> uploadFileWithProgress(
+        {required String filePath,
+        String? fileName,
+        required String clientMsgId}) =>
+    RustLib.instance.api.crateApiUploadFileWithProgress(
+        filePath: filePath, fileName: fileName, clientMsgId: clientMsgId);

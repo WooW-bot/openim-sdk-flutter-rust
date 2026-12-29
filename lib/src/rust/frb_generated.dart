@@ -76,7 +76,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1856658117;
+  int get rustContentHash => -939582440;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -602,6 +602,11 @@ abstract class RustLibApi extends BaseApi {
 
   Future<String> crateApiUploadFile(
       {required String filePath, String? fileName});
+
+  Future<String> crateApiUploadFileWithProgress(
+      {required String filePath,
+      String? fileName,
+      required String clientMsgId});
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -4512,6 +4517,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         argNames: ["filePath", "fileName"],
       );
 
+  @override
+  Future<String> crateApiUploadFileWithProgress(
+      {required String filePath,
+      String? fileName,
+      required String clientMsgId}) {
+    return handler.executeNormal(NormalTask(
+      callFfi: (port_) {
+        final serializer = SseSerializer(generalizedFrbRustBinding);
+        sse_encode_String(filePath, serializer);
+        sse_encode_opt_String(fileName, serializer);
+        sse_encode_String(clientMsgId, serializer);
+        pdeCallFfi(generalizedFrbRustBinding, serializer,
+            funcId: 139, port: port_);
+      },
+      codec: SseCodec(
+        decodeSuccessData: sse_decode_String,
+        decodeErrorData: sse_decode_AnyhowException,
+      ),
+      constMeta: kCrateApiUploadFileWithProgressConstMeta,
+      argValues: [filePath, fileName, clientMsgId],
+      apiImpl: this,
+    ));
+  }
+
+  TaskConstMeta get kCrateApiUploadFileWithProgressConstMeta =>
+      const TaskConstMeta(
+        debugName: "upload_file_with_progress",
+        argNames: ["filePath", "fileName", "clientMsgId"],
+      );
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -4696,6 +4731,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           platformIds: dco_decode_list_prim_i_32_strict(raw[2]),
         );
       case 10:
+        return FfiEvent_UploadProgress(
+          clientMsgId: dco_decode_String(raw[1]),
+          progress: dco_decode_i_32(raw[2]),
+        );
+      case 11:
         return FfiEvent_StreamMsg(
           conversationId: dco_decode_String(raw[1]),
           clientMsgId: dco_decode_String(raw[2]),
@@ -5240,6 +5280,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return FfiEvent_UserOnlineStatusChanged(
             userId: var_userId, platformIds: var_platformIds);
       case 10:
+        var var_clientMsgId = sse_decode_String(deserializer);
+        var var_progress = sse_decode_i_32(deserializer);
+        return FfiEvent_UploadProgress(
+            clientMsgId: var_clientMsgId, progress: var_progress);
+      case 11:
         var var_conversationId = sse_decode_String(deserializer);
         var var_clientMsgId = sse_decode_String(deserializer);
         var var_startIndex = sse_decode_i_64(deserializer);
@@ -5896,6 +5941,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(9, serializer);
         sse_encode_String(userId, serializer);
         sse_encode_list_prim_i_32_strict(platformIds, serializer);
+      case FfiEvent_UploadProgress(
+          clientMsgId: final clientMsgId,
+          progress: final progress
+        ):
+        sse_encode_i_32(10, serializer);
+        sse_encode_String(clientMsgId, serializer);
+        sse_encode_i_32(progress, serializer);
       case FfiEvent_StreamMsg(
           conversationId: final conversationId,
           clientMsgId: final clientMsgId,
@@ -5903,7 +5955,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           packets: final packets,
           end: final end
         ):
-        sse_encode_i_32(10, serializer);
+        sse_encode_i_32(11, serializer);
         sse_encode_String(conversationId, serializer);
         sse_encode_String(clientMsgId, serializer);
         sse_encode_i_64(startIndex, serializer);

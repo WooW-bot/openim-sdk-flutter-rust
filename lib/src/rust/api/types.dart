@@ -235,6 +235,10 @@ sealed class FfiEvent with _$FfiEvent {
     required String userId,
     required Int32List platformIds,
   }) = FfiEvent_UserOnlineStatusChanged;
+  const factory FfiEvent.uploadProgress({
+    required String clientMsgId,
+    required int progress,
+  }) = FfiEvent_UploadProgress;
   const factory FfiEvent.streamMsg({
     required String conversationId,
     required String clientMsgId,
