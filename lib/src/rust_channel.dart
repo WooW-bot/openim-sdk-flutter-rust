@@ -538,9 +538,12 @@ class RustOpenimChannel extends MethodChannel {
       case 'logout':
         _currentUserId = '';
         _userProfileCache.clear();
-        await _eventSub?.cancel();
+        final sub = _eventSub;
         _eventSub = null;
         await rust.logout();
+        if (sub != null) {
+          unawaited(sub.cancel());
+        }
         return null;
 
       case 'setAppBackgroundStatus':
