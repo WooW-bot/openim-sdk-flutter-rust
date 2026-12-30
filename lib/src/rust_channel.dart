@@ -515,9 +515,12 @@ class RustOpenimChannel extends MethodChannel {
         _currentUserId = userId;
         _userProfileCache.clear();
         final token = (args['token'] ?? '').toString();
+        final safeUserId = userId
+            .replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_')
+            .replaceAll('..', '_');
         final dbPath = _dataDir.isEmpty
-            ? 'openim_$userId.db'
-            : '$_dataDir/openim_$userId.db';
+            ? 'openim_$safeUserId.db'
+            : '$_dataDir/openim_$safeUserId.db';
         debugPrint('[RustChannel] login user=$userId db=$dbPath api=$_apiAddr ws=$_wsAddr');
         await rust.loginWithToken(
           apiAddr: _apiAddr,
@@ -535,6 +538,8 @@ class RustOpenimChannel extends MethodChannel {
       case 'logout':
         _currentUserId = '';
         _userProfileCache.clear();
+        await _eventSub?.cancel();
+        _eventSub = null;
         await rust.logout();
         return null;
 
