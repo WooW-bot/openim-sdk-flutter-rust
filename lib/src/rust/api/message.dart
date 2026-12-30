@@ -155,17 +155,13 @@ Future<List<FfiMessage>> getHistoryMessages(
     RustLib.instance.api.crateApiMessageGetHistoryMessages(
         conversationId: conversationId, startSeq: startSeq, count: count);
 
-/// 22. 删除本地及服务端指定消息（仅当前用户视角）
-Future<void> deleteMessage(
-        {required String conversationId, required PlatformInt64 seq}) =>
-    RustLib.instance.api
-        .crateApiMessageDeleteMessage(conversationId: conversationId, seq: seq);
-
-/// 22b. 按 client_msg_id 删除本地指定消息（用于 seq == 0 的纯本地/发送失败消息）
-Future<void> deleteMessageByClientMsgId(
-        {required String conversationId, required String clientMsgId}) =>
-    RustLib.instance.api.crateApiMessageDeleteMessageByClientMsgId(
-        conversationId: conversationId, clientMsgId: clientMsgId);
+/// 22. 批量删除本地及服务端指定消息（单条删除也走此统一接口；仅当前用户视角）
+Future<void> deleteMessages(
+        {required String conversationId,
+        required Int64List seqs,
+        required List<String> clientMsgIds}) =>
+    RustLib.instance.api.crateApiMessageDeleteMessages(
+        conversationId: conversationId, seqs: seqs, clientMsgIds: clientMsgIds);
 
 /// 23. 清空会话消息（同时清空服务端与本地）
 Future<void> clearConversationMessages({required String conversationId}) =>

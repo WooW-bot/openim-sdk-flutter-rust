@@ -52,6 +52,24 @@ class MessageManager {
               }))
           .then((value) => Utils.toObj(value, (map) => Message.fromJson(map)));
 
+  /// Delete multiple messages from local storage (and server) in one request
+  /// and one local SQLite transaction. Single-message deletion delegates to the
+  /// same unified backend API.
+  Future<dynamic> deleteMessagesFromLocalStorage({
+    required String conversationID,
+    required List<String> clientMsgIDs,
+    List<int> seqs = const [],
+    String? operationID,
+  }) =>
+      _channel.invokeMethod(
+          'deleteMessagesFromLocalStorage',
+          _buildParam({
+            "conversationID": conversationID,
+            "clientMsgIDs": clientMsgIDs,
+            "seqs": seqs,
+            "operationID": Utils.checkOperationID(operationID),
+          }));
+
   /// Delete a message from local storage
   /// [message] Message to be deleted
   Future deleteMessageFromLocalStorage({
@@ -59,13 +77,11 @@ class MessageManager {
     required String clientMsgID,
     String? operationID,
   }) =>
-      _channel.invokeMethod(
-          'deleteMessageFromLocalStorage',
-          _buildParam({
-            "conversationID": conversationID,
-            "clientMsgID": clientMsgID,
-            "operationID": Utils.checkOperationID(operationID),
-          }));
+      deleteMessagesFromLocalStorage(
+        conversationID: conversationID,
+        clientMsgIDs: [clientMsgID],
+        operationID: operationID,
+      );
 
   /// core-sdk: DeleteMessage
   /// Delete a specified message from local and server

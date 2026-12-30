@@ -1564,28 +1564,51 @@ class RustOpenimChannel extends MethodChannel {
 
       case 'deleteMessageFromLocalStorage':
       case 'deleteMessageFromLocalAndSvr':
+      case 'deleteMessagesFromLocalStorage':
+      case 'deleteMessagesFromLocalAndSvr':
         final delCid = (args['conversationID'] ?? '').toString();
-        final delClientMsgId = (args['clientMsgID'] ?? '').toString();
-        final delSeq = await _resolveSeq(
-          delCid,
-          delClientMsgId,
-          (args['seq'] as num?)?.toInt() ?? 0,
-        );
-        if (delSeq != 0) {
-          await rust.deleteMessage(
+        final isBatch = method.startsWith('deleteMessages');
+        final rawIds = isBatch
+            ? _stringList(args['clientMsgIDs'])
+            : [
+                if ((args['clientMsgID'] ?? '').toString().isNotEmpty)
+                  (args['clientMsgID'] ?? '').toString(),
+              ];
+        final rawSeqs = isBatch
+            ? ((args['seqs'] is List)
+                ? (args['seqs'] as List)
+                    .whereType<num>()
+                    .map((n) => n.toInt())
+                    .where((s) => s != 0)
+                    .toSet()
+                : <int>{})
+            : <int>{
+                if (((args['seq'] as num?)?.toInt() ?? 0) != 0)
+                  (args['seq'] as num).toInt(),
+              };
+
+        final resolvedSeqs = <int>{...rawSeqs};
+        final clientMsgIds = rawIds.where((id) => id.isNotEmpty).toSet().toList();
+        if (clientMsgIds.isNotEmpty && (!isBatch || rawSeqs.length < clientMsgIds.length)) {
+          final found = await rust.findMessageList(
             conversationId: delCid,
-            seq: delSeq,
+            clientMsgIds: clientMsgIds,
           );
-          await _emitConversationChangedIfReady(delCid);
-        } else if (delClientMsgId.isNotEmpty) {
-          await rust.deleteMessageByClientMsgId(
+          for (final m in found) {
+            if (m.seq != 0) resolvedSeqs.add(m.seq);
+          }
+        }
+
+        if (resolvedSeqs.isNotEmpty || clientMsgIds.isNotEmpty) {
+          await rust.deleteMessages(
             conversationId: delCid,
-            clientMsgId: delClientMsgId,
+            seqs: Int64List.fromList(resolvedSeqs.toList()),
+            clientMsgIds: clientMsgIds,
           );
           await _emitConversationChangedIfReady(delCid);
         } else {
           debugPrint(
-            '[RustChannel] deleteMessage skipped: seq and clientMsgID empty cid=$delCid',
+            '[RustChannel] deleteMessages skipped: seqs and clientMsgIDs empty cid=$delCid',
           );
         }
         return null;
