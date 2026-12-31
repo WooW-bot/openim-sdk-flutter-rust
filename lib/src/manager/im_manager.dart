@@ -445,6 +445,11 @@ class IMManager {
         (status == LoginStatus.logging || status == LoginStatus.logged) &&
             this.userID == userID;
     if (!alreadySameUser) {
+      // Populate identity fields before the remote handshake so offline-first
+      // UI reading local SQLite data never hits LateInitializationError.
+      this.userID = userID;
+      this.token = token;
+      this.userInfo = UserInfo(userID: userID);
       await _channel.invokeMethod(
         'login',
         _buildParam({

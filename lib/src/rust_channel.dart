@@ -1808,11 +1808,18 @@ class RustOpenimChannel extends MethodChannel {
     }
     } catch (e, s) {
       debugPrint('[RustChannel] invokeMethod($method) error: $e\n$s');
-      final match = RegExp(r'code=(-?\d+),\s*msg=([^\r\n)]+)').firstMatch(e.toString());
+      final match =
+          RegExp(r'code=(-?\d+),\s*msg=([^\r\n]+)').firstMatch(e.toString());
       if (match != null) {
+        var msg = match.group(2)!.trim();
+        // Strip only an unmatched trailing ')' from AnyhowException(...).
+        if (msg.endsWith(')') &&
+            '('.allMatches(msg).length < ')'.allMatches(msg).length) {
+          msg = msg.substring(0, msg.length - 1).trim();
+        }
         throw PlatformException(
           code: match.group(1)!,
-          message: match.group(2)!.trim(),
+          message: msg,
           details: e.toString(),
         );
       }
@@ -1944,7 +1951,8 @@ class RustOpenimChannel extends MethodChannel {
         recvId = parts[0] == m.sendId ? parts[1] : parts[0];
       }
     } else if (m.conversationId.contains('_')) {
-      groupId = m.conversationId.split('_').last;
+      final idx = m.conversationId.indexOf('_');
+      groupId = m.conversationId.substring(idx + 1);
     }
 
     var isRead = false;
